@@ -587,7 +587,7 @@
     document.querySelector('#nama').value = nama;
   </script>
 
-  <script>
+  <!-- <script>
     function doPost(e) {
       const sheet = SpreadsheetApp
         .openById("1aooDOh78xiEN38-LD_UGmgjsmwUDrzxGOGiUgi4gMuo")
@@ -625,8 +625,43 @@
         .setMimeType(ContentService.MimeType.JSON);
     }
     document.getElementById("ucapan_nama").value = nama;
-  </script>
+  </script> -->
+  <script>
+    function loadUcapan() {
+      fetch(UCAPAN_API)
+        .then(response => response.json())
+        .then(data => {
+          console.log("DATA:", data); // debug
 
+          const container = document.getElementById("list-ucapan");
+          container.innerHTML = "";
+
+          if (data.length === 0) {
+            container.innerHTML = "<p class='text-center'>Belum ada ucapan 😢</p>";
+            return;
+          }
+
+          data.reverse().forEach(item => {
+            const el = document.createElement("div");
+            el.className = "card mb-2";
+
+            el.innerHTML = `
+          <div class="card-body">
+            <strong>${item.nama}</strong>
+            <p class="mb-0">${item.pesan}</p>
+          </div>
+        `;
+
+            container.appendChild(el);
+          });
+        })
+        .catch(err => {
+          console.error("ERROR LOAD:", err);
+        });
+    }
+    const UCAPAN_API =
+      "https://script.google.com/macros/s/AKfycbzSTZbLKUzCJmnr6eMy74OWR0DVuDVXSqS9GpyG-QGLLGb44IsGc03L6GkrOd_jKyc8/exec";
+  </script>
 </body>
 
 </html>
